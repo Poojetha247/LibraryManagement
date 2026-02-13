@@ -4,12 +4,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import com.wipro.book.bean.BookBean;
 import com.wipro.book.bean.AuthorBean;
+import com.wipro.book.bean.BookBean;
 import com.wipro.book.util.DBUtil;
 
 public class BookDao {
 
+    // METHOD TO INSERT BOOK
     public int CreateBook(BookBean bookBean) {
 
         int result = 0;
@@ -42,7 +43,8 @@ public class BookDao {
             ps.setFloat(5,
             bookBean.getCost());
 
-            result = ps.executeUpdate();
+            result =
+            ps.executeUpdate();
 
         }
         catch(Exception e) {
@@ -54,9 +56,10 @@ public class BookDao {
     }
 
 
+    // METHOD TO FETCH BOOK WITH AUTHOR DETAILS
     public BookBean fetchBook(String isbn) {
 
-        BookBean book = null;
+        BookBean bookBean = null;
 
         String sql =
         "SELECT * FROM Book_tbl WHERE ISBN=?";
@@ -76,26 +79,31 @@ public class BookDao {
 
             if(rs.next()) {
 
-                book = new BookBean();
+                bookBean =
+                new BookBean();
 
-                book.setIsbn(
+                bookBean.setIsbn(
                 rs.getString("ISBN"));
 
-                book.setBookName(
+                bookBean.setBookName(
                 rs.getString("Book_title"));
 
-                AuthorBean author =
-                new AuthorBean();
+                int authorCode =
+                rs.getInt("Author_code");
 
-                author.setAuthorCode(
-                rs.getInt("Author_code"));
+                // IMPORTANT: fetch author details
+                AuthorDao authorDao =
+                new AuthorDao();
 
-                book.setAuthor(author);
+                AuthorBean authorBean =
+                authorDao.getAuthor(authorCode);
 
-                book.setBookType(
+                bookBean.setAuthor(authorBean);
+
+                bookBean.setBookType(
                 rs.getString("Book_type").charAt(0));
 
-                book.setCost(
+                bookBean.setCost(
                 rs.getFloat("Book_cost"));
             }
 
@@ -105,6 +113,7 @@ public class BookDao {
             e.printStackTrace();
         }
 
-        return book;
+        return bookBean;
     }
 }
+
